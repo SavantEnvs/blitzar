@@ -1,0 +1,132 @@
+# Upstream Catch2 unit tests (every sxt/ and cbindings/ *.t.cc, which upstream CI runs with
+# `bazel test //...`) that mayhem/test.sh does NOT run in full. Every other *.t.cc is built by
+# mayhem/build.sh (host-only, normal flags) and run whole by mayhem/test.sh.
+#
+# <test source> <action> <reason>
+#   nobuild   not compiled (not an upstream test target)
+#   empty     not compiled: the file has no TEST_CASE (nothing to run)
+#   skip      compiled but not run: no TEST_CASE, and no top-level SECTION run alone, passes
+#             without a CUDA device (each was tried in the GPU-less image); the reason names the
+#             device call that fails, and the shared TEST_CASE setup when that is where it fails
+#   cpu-only  run with the Catch2 filter "~*gpu*": its GPU-backend TEST_CASEs are left out
+#   partial   only the "run" lines that follow are run; the reason says why the rest are left out
+# <test source> run <catch2 args>
+#             one run of the binary with these (shell-quoted) Catch2 arguments: a TEST_CASE name,
+#             optionally narrowed to one top-level SECTION with -c. Each run counts as one CTRF
+#             test and fails unless it passes exactly one test case with at least one assertion.
+cbindings/backend.t.cc cpu-only GPU-backend TEST_CASEs need a CUDA device; the rest run with ~*gpu*
+cbindings/fixed_pedersen.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: Update GPU drivers); the CPU ones below run
+cbindings/fixed_pedersen.t.cc run 'we can compute multi-exponentiations with a fixed set of generators' -c 'we can compute a multiexponentiation with the cpu backend'
+cbindings/fixed_pedersen.t.cc run 'we can compute multi-exponentiations with a fixed set of generators' -c 'we can read and write a handle to a file with cpu backend'
+cbindings/fixed_pedersen.t.cc run 'we can compute multi-exponentiations with a fixed set of generators' -c 'we can compute a multiexponentiation of varying length on the host'
+cbindings/fixed_pedersen.t.cc run 'we can compute multi-exponentiations with a fixed set of generators' -c 'we can compute a multiexponentiation in packed form with the cpu backend'
+cbindings/get_generators.t.cc cpu-only GPU-backend TEST_CASEs need a CUDA device; the rest run with ~*gpu*
+cbindings/get_one_commit.t.cc cpu-only GPU-backend TEST_CASEs need a CUDA device; the rest run with ~*gpu*
+cbindings/inner_product_proof.t.cc cpu-only GPU-backend TEST_CASEs need a CUDA device; the rest run with ~*gpu*
+cbindings/pedersen.t.cc cpu-only GPU-backend TEST_CASEs need a CUDA device; the rest run with ~*gpu*
+cbindings/sumcheck.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: Update GPU drivers); the CPU ones below run
+cbindings/sumcheck.t.cc run 'we can create sumcheck proofs' -c 'we can prove a sum with n=2 on CPU'
+sxt/algorithm/block/runlength_count.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocManaged fails
+sxt/algorithm/iteration/for_each.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocManaged fails
+sxt/algorithm/iteration/transform.t.cc partial its other TEST_CASEs/sections need a CUDA device (REQUIRE(fut.ready()) fails); the CPU ones below run
+sxt/algorithm/iteration/transform.t.cc run 'we can transform contigous regions of memory' -c 'we handle the empty case'
+sxt/algorithm/reduction/reduction.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/base/device/active_device_guard.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/base/device/device_map.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: REQUIRE(m.size() > 0) fails
+sxt/base/device/event.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaEventCreate fails
+sxt/base/device/memory_utility.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/base/device/pinned_buffer.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaMallocHost fails); the CPU ones below run
+sxt/base/device/pinned_buffer.t.cc run 'we can manage a buffer of pinned memory' -c 'we can construct and deconstruct a buffer'
+sxt/base/device/pinned_buffer_pool.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocHost fails
+sxt/base/device/property.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaMemGetInfo fails); the CPU ones below run
+sxt/base/device/property.t.cc run 'We can fetch a positive number of gpu devices without crashing the execution'
+sxt/base/device/split.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaMemGetInfo fails); the CPU ones below run
+sxt/base/device/split.t.cc run 'we can plan chunking around the amount of available device memory' -c 'chunk size hits targets if possible'
+sxt/base/device/split.t.cc run 'we can plan chunking around the amount of available device memory' -c 'chunk size will never be less than one'
+sxt/base/device/state.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaSetDevice fails
+sxt/base/num/hex.t.cc empty has no TEST_CASE
+sxt/curve21/operation/cmov.t.cc empty has no TEST_CASE
+sxt/curve21/operation/reduce_exponent.t.cc nobuild orphan: no BUILD target, its header reduce_exponent.h does not exist upstream
+sxt/curve21/type/conversion_utility.t.cc empty has no TEST_CASE
+sxt/execution/async/coroutine.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaGetDevice fails); the CPU ones below run
+sxt/execution/async/coroutine.t.cc run 'futures interoperate with coroutines' -c 'we can handle a void coroutine'
+sxt/execution/async/coroutine.t.cc run 'futures interoperate with coroutines' -c 'we can handle an int coroutine'
+sxt/execution/async/coroutine.t.cc run 'futures interoperate with coroutines' -c 'we handle a chained coroutine'
+sxt/execution/async/coroutine.t.cc run 'futures interoperate with coroutines' -c 'we can await shared futures'
+sxt/execution/device/available_device.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: REQUIRE(fut.ready()) fails
+sxt/execution/device/computation_event.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocHost fails
+sxt/execution/device/computation_handle.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/execution/device/copy.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/execution/device/device_copy.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaMalloc fails); the CPU ones below run
+sxt/execution/device/device_copy.t.cc run 'we can copy memory to the active device' -c 'we handle the empty span'
+sxt/execution/device/device_viewable.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaGetDevice fails); the CPU ones below run
+sxt/execution/device/device_viewable.t.cc run 'we can make a span of memory viewable to the active device' -c 'we handle the empty span'
+sxt/execution/device/event_future.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaEventCreate fails); the CPU ones below run
+sxt/execution/device/event_future.t.cc run 'we can manage a future associated with an event' -c 'event_future is default constructible'
+sxt/execution/device/event_future.t.cc run 'we can manage a future associated with an event' -c 'we can convert a ready event_future to a future'
+sxt/execution/device/event_future.t.cc run 'we can manage a future associated with an event' -c 'we can await an event_future'
+sxt/execution/device/for_each.t.cc partial its other TEST_CASEs/sections need a CUDA device (failed assert: [options.split_factor > 0] (no devices)); the CPU ones below run
+sxt/execution/device/for_each.t.cc run 'we can manage asynchronous chunked computations' -c 'we iterate over no chunks'
+sxt/execution/device/generate.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/execution/device/synchronization.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/execution/device/to_device_copier.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/field51/base/byte_conversion.t.cc empty has no TEST_CASE
+sxt/field51/base/reduce.t.cc empty has no TEST_CASE
+sxt/field51/type/element.t.cc empty has no TEST_CASE
+sxt/field51/type/literal.t.cc empty has no TEST_CASE
+sxt/multiexp/base/scalar_array.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaMallocManaged fails); the CPU ones below run
+sxt/multiexp/base/scalar_array.t.cc run 'we can transpose scalars'
+sxt/multiexp/bucket_method/accumulation.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocManaged fails
+sxt/multiexp/bucket_method/accumulation_kernel.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocManaged fails
+sxt/multiexp/bucket_method/combination_kernel.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocManaged fails
+sxt/multiexp/bucket_method/fold_kernel.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocManaged fails
+sxt/multiexp/bucket_method/multiexponentiation.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaGetDevice fails); the CPU ones below run
+sxt/multiexp/bucket_method/multiexponentiation.t.cc run 'we can compute a multiexponentiation' -c 'we can compute a multiexponentiation with no elements'
+sxt/multiexp/bucket_method/multiexponentiation.t.cc run 'we can compute multiexponentiations with exponent sequences' -c 'exponentiation fails if the exponent sequences are not 32 bytes'
+sxt/multiexp/bucket_method/multiexponentiation.t.cc run 'we can compute multiexponentiations with exponent sequences' -c 'exponentiation fails if the exponent sequences are different lengths'
+sxt/multiexp/bucket_method/multiexponentiation.t.cc run 'we can compute multiexponentiations with exponent sequences' -c 'exponentiation fails if the exponent sequences are too small'
+sxt/multiexp/bucket_method2/multiexponentiation.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaMalloc fails); the CPU ones below run
+sxt/multiexp/bucket_method2/multiexponentiation.t.cc run 'we can compute a multiexponentiation' -c 'we can compute a multiexponentiation with no elements'
+sxt/multiexp/bucket_method2/multiproduct_table.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocManaged fails
+sxt/multiexp/bucket_method2/multiproduct_table_kernel.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaMallocManaged fails); the CPU ones below run
+sxt/multiexp/bucket_method2/multiproduct_table_kernel.t.cc run 'we can fit parameters for a multiproduct kernel'
+sxt/multiexp/bucket_method2/reduce.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocManaged fails
+sxt/multiexp/bucket_method2/sum.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocManaged fails
+sxt/multiexp/curve/multiexponentiation.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaMallocHost fails); the CPU ones below run
+sxt/multiexp/curve/multiexponentiation.t.cc run 'we can compute multiexponentiations'
+sxt/multiexp/multiproduct_gpu/kernel.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocManaged fails
+sxt/multiexp/multiproduct_gpu/multiproduct.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/multiexp/pippenger/multiproduct_decomposition_gpu.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/multiexp/pippenger/multiproduct_decomposition_kernel.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/multiexp/pippenger2/combine_reduce.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaPointerGetAttributes fails); the CPU ones below run
+sxt/multiexp/pippenger2/combine_reduce.t.cc run 'we can combine and reduce partial products with outputs of fixed size' -c 'we handle no outputs'
+sxt/multiexp/pippenger2/combine_reduce.t.cc run 'we can combine and reduce partial products with outputs of varying size' -c 'we handle no outputs'
+sxt/multiexp/pippenger2/in_memory_partition_table_accessor.t.cc skip shared TEST_CASE setup creates a basdv::stream: panic: cudaGetDevice fails
+sxt/multiexp/pippenger2/in_memory_partition_table_accessor_utility.t.cc skip shared TEST_CASE setup creates a basdv::stream and device memory: panic: cudaGetDevice fails
+sxt/multiexp/pippenger2/multiexponentiation.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaMallocHost fails); the CPU ones below run
+sxt/multiexp/pippenger2/multiexponentiation.t.cc run 'we can compute multiexponentiations with packed scalars' -c 'we can compute packed multiexponentiations on the host'
+sxt/multiexp/pippenger2/multiexponentiation_serialization.t.cc skip shared TEST_CASE setup make_in_memory_partition_table_accessor() allocates pinned memory: panic: cudaMallocHost fails
+sxt/multiexp/pippenger2/partition_product.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaMallocManaged fails); the CPU ones below run
+sxt/multiexp/pippenger2/partition_product.t.cc run 'we can compute the index used to lookup the precomputed sum for a partition'
+sxt/multiexp/pippenger2/reduce.t.cc skip shared TEST_CASE setup allocates managed device memory and a basdv::stream (its "on the host" sections too): panic: cudaGetDevice fails
+sxt/multiexp/pippenger2/variable_length_multiexponentiation.t.cc skip shared TEST_CASE setup make_in_memory_partition_table_accessor() allocates pinned memory (its "on the host" sections too): panic: cudaMallocHost fails
+sxt/multiexp/pippenger2/variable_length_partition_product.t.cc skip shared TEST_CASE setup allocates managed device memory (get_managed_device_resource; its "on the host" section too): panic: cudaMallocManaged fails
+sxt/multiexp/pippenger_multiprod/test_driver.t.cc empty has no TEST_CASE
+sxt/proof/inner_product/generator_fold_kernel.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: failed assert: [options.split_factor > 0] (no devices)
+sxt/proof/inner_product/gpu_driver.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMallocHost fails
+sxt/proof/inner_product/proof_computation.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaMallocHost fails); the CPU ones below run
+sxt/proof/inner_product/proof_computation.t.cc run 'we can prove and verify an inner product' -c 'we can prove and verify with a single element'
+sxt/proof/inner_product/scalar_fold_kernel.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: failed assert: [options.split_factor > 0] (no devices)
+sxt/proof/inner_product/verification_computation_gpu.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaPointerGetAttributes fails
+sxt/proof/inner_product/verification_kernel.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaPointerGetAttributes fails
+sxt/proof/sumcheck/chunked_gpu_driver.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMalloc fails
+sxt/proof/sumcheck/device_cache.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/proof/sumcheck/fold_gpu.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMemGetInfo fails
+sxt/proof/sumcheck/gpu_driver.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMemGetInfo fails
+sxt/proof/sumcheck/mle_utility.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/proof/sumcheck/proof_computation.t.cc partial its other TEST_CASEs/sections need a CUDA device (panic: cudaMalloc fails); the CPU ones below run
+sxt/proof/sumcheck/proof_computation.t.cc run 'we can create a sumcheck proof' -c 'we can prove with the cpu driver'
+sxt/proof/sumcheck/proof_computation.t.cc run 'we can create a sumcheck proof' -c 'we can construct proofs with the grumpkin field'
+sxt/proof/sumcheck/reduction_gpu.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaGetDevice fails
+sxt/proof/sumcheck/sum_gpu.t.cc skip every TEST_CASE (shared setup or each top-level SECTION) needs a CUDA device: panic: cudaMemGetInfo fails
+sxt/scalar25/operation/inner_product.t.cc cpu-only GPU-backend TEST_CASEs need a CUDA device; the rest run with ~*gpu*

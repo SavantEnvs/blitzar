@@ -1,0 +1,9 @@
+project: savantenvs/blitzar
+target: sumcheck
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/sumcheck/testsuite
+cmds:
+  - cmd: /mayhem/sumcheck
+    libfuzzer: true
+    timeout: 10

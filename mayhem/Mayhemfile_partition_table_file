@@ -1,0 +1,9 @@
+project: savantenvs/blitzar
+target: partition_table_file
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/partition_table_file/testsuite
+cmds:
+  - cmd: /mayhem/partition_table_file
+    libfuzzer: true
+    timeout: 10

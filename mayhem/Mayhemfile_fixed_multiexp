@@ -1,0 +1,9 @@
+project: savantenvs/blitzar
+target: fixed_multiexp
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fixed_multiexp/testsuite
+cmds:
+  - cmd: /mayhem/fixed_multiexp
+    libfuzzer: true
+    timeout: 10

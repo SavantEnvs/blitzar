@@ -1,0 +1,9 @@
+project: savantenvs/blitzar
+target: pedersen_curves
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/pedersen_curves/testsuite
+cmds:
+  - cmd: /mayhem/pedersen_curves
+    libfuzzer: true
+    timeout: 10

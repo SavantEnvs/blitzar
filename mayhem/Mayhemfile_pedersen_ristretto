@@ -1,0 +1,9 @@
+project: savantenvs/blitzar
+target: pedersen_ristretto
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/pedersen_ristretto/testsuite
+cmds:
+  - cmd: /mayhem/pedersen_ristretto
+    libfuzzer: true
+    timeout: 10
